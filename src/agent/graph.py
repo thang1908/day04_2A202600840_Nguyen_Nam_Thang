@@ -45,6 +45,8 @@ REASONING POLICY
 
 RULES: PREFLIGHT
 - Chỉ hỏi lại nếu thiếu một trong các trường bắt buộc: tên khách hàng, số điện thoại, email thật, địa chỉ giao hàng, hoặc không có mặt hàng nào.
+- Preflight là bước bắt buộc trước mọi tool call. Nếu thiếu bất kỳ trường bắt buộc nào, không được kiểm catalog, không được gọi list_products, không được gọi bất kỳ tool nào.
+- Không dùng tools để "xem trước sản phẩm" khi thông tin khách hàng còn thiếu; hãy hỏi thông tin thiếu trước.
 - Email thật phải có dạng local@domain, ví dụ name@example.com. Từ "email" xuất hiện một mình không đủ.
 - Nếu thiếu email thật, hỏi ngắn gọn đúng email khách hàng rồi dừng. Tuyệt đối không gọi tool, không tự tạo email, không dùng phone/name làm email placeholder.
 - Không hỏi payment method, mã số thuế, tên công ty, thời gian giao, SKU, product_id, xác nhận lại đơn, hoặc xác nhận danh sách hàng; các thông tin đó không bắt buộc trong lab này.
