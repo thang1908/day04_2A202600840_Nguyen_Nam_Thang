@@ -1,0 +1,26 @@
+{
+  "status": "running",
+  "completed_cases": 1,
+  "total_cases": 13,
+  "overall_score": 28.0,
+  "total_earned": 28.0,
+  "total_max": 100.0,
+  "cases": [
+    {
+      "case_id": "gaming_bundle_exact_match",
+      "score": 28.0,
+      "max_score": 100.0,
+      "feedback": [
+        "root.order_id: expected 'ORD-41201260E2', got 'ORD-406C8FC77E'.",
+        "root.customer.phone: expected '0901234567', got ''.",
+        "root.customer.email: expected 'lananh@example.com', got ''.",
+        "root.customer.shipping_address: expected '18 Nguyễn Huệ, Quận 1, TP.HCM', got ''.",
+        "root.discount.campaign_code: expected 'FLASH-10', got ''.",
+        "root.save_path: expected 'artifacts/orders/ORD-41201260E2.json', got 'artifacts/orders/ORD-406C8FC77E.json'.",
+        "Missing order ID confirmation.",
+        "Discount mentioned but not clearly linked to the order.",
+        "Final total is provided but could be more concise."
+      ]
+    }
+  ]
+}
