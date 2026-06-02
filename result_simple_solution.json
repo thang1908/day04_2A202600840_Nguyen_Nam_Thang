@@ -1,10 +1,10 @@
 {
   "status": "running",
-  "completed_cases": 1,
+  "completed_cases": 2,
   "total_cases": 13,
   "overall_score": 28.0,
-  "total_earned": 28.0,
-  "total_max": 100.0,
+  "total_earned": 56.0,
+  "total_max": 200.0,
   "cases": [
     {
       "case_id": "gaming_bundle_exact_match",
@@ -20,6 +20,24 @@
         "Missing order ID confirmation.",
         "Discount mentioned but not clearly linked to the order.",
         "Final total is provided but could be more concise."
+      ]
+    },
+    {
+      "case_id": "office_workstation_bundle",
+      "score": 28.0,
+      "max_score": 100.0,
+      "feedback": [
+        "root.order_id: expected 'ORD-DF097E32EC', got 'ORD-FA1CE4AA24'.",
+        "root.customer.phone: expected '0982345678', got ''.",
+        "root.customer.email: expected 'hoanganh@example.com', got ''.",
+        "root.pricing.discount_rate: expected 0.2, got 0.1.",
+        "root.pricing.discount_amount: expected 7134000, got 3567000.",
+        "root.pricing.final_total: expected 28536000, got 32103000.",
+        "root.discount.campaign_code: expected 'FLASH-20', got ''.",
+        "root.save_path: expected 'artifacts/orders/ORD-DF097E32EC.json', got 'artifacts/orders/ORD-FA1CE4AA24.json'.",
+        "Order confirmation is clear and includes all items.",
+        "Discount is mentioned, but pricing details are not fully explained.",
+        "No confirmation of persistence or final order status."
       ]
     }
   ]
