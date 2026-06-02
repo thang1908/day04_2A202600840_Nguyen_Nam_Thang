@@ -1,0 +1,883 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>OrderDesk Agent Demo</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f7f7f4;
+        --panel: #ffffff;
+        --ink: #202124;
+        --muted: #6b6f76;
+        --line: #dadde1;
+        --accent: #0f766e;
+        --accent-2: #b45309;
+        --danger: #b91c1c;
+        --code: #111827;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: var(--bg);
+        color: var(--ink);
+        font-family:
+          Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+
+      header {
+        border-bottom: 1px solid var(--line);
+        background: #ffffff;
+      }
+
+      .topbar {
+        max-width: 1360px;
+        margin: 0 auto;
+        padding: 14px 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: 20px;
+        font-weight: 700;
+      }
+
+      .status-pill {
+        padding: 6px 10px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        color: var(--muted);
+        font-size: 13px;
+        background: #fafafa;
+      }
+
+      main {
+        max-width: 1360px;
+        margin: 0 auto;
+        padding: 20px;
+        display: grid;
+        grid-template-columns: minmax(320px, 420px) minmax(0, 1fr);
+        gap: 18px;
+      }
+
+      section,
+      .panel {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+      }
+
+      .controls {
+        padding: 16px;
+        display: grid;
+        gap: 14px;
+        align-content: start;
+      }
+
+      label {
+        display: grid;
+        gap: 6px;
+        font-size: 13px;
+        font-weight: 650;
+      }
+
+      select,
+      input,
+      textarea {
+        width: 100%;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 10px 11px;
+        font: inherit;
+        background: #fff;
+        color: var(--ink);
+      }
+
+      textarea {
+        min-height: 190px;
+        resize: vertical;
+        line-height: 1.45;
+      }
+
+      .row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+
+      button {
+        border: 0;
+        border-radius: 6px;
+        padding: 11px 14px;
+        font: inherit;
+        font-weight: 700;
+        color: #fff;
+        background: var(--accent);
+        cursor: pointer;
+      }
+
+      button:disabled {
+        opacity: 0.6;
+        cursor: wait;
+      }
+
+      .hint {
+        margin: 0;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.45;
+      }
+
+      .workspace {
+        display: grid;
+        gap: 14px;
+      }
+
+      .summary {
+        padding: 14px 16px;
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .metric {
+        border-left: 3px solid var(--accent);
+        padding-left: 10px;
+        min-width: 0;
+      }
+
+      .metric span {
+        display: block;
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .metric strong {
+        display: block;
+        overflow-wrap: anywhere;
+        font-size: 15px;
+        margin-top: 3px;
+      }
+
+      .card-head {
+        padding: 12px 16px;
+        border-bottom: 1px solid var(--line);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      h2 {
+        margin: 0;
+        font-size: 15px;
+      }
+
+      .content {
+        padding: 14px 16px;
+      }
+
+      .answer {
+        margin: 0;
+        white-space: pre-wrap;
+        line-height: 1.5;
+      }
+
+      .timeline {
+        display: grid;
+        gap: 10px;
+      }
+
+      .step {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        overflow: hidden;
+        background: #fff;
+      }
+
+      .step-title {
+        padding: 10px 12px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        border-bottom: 1px solid var(--line);
+        background: #fafafa;
+      }
+
+      .step-title strong {
+        font-size: 14px;
+      }
+
+      .badge {
+        border-radius: 999px;
+        padding: 4px 8px;
+        color: #fff;
+        background: var(--accent);
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      .badge.warn {
+        background: var(--accent-2);
+      }
+
+      .badge.error {
+        background: var(--danger);
+      }
+
+      details {
+        padding: 0;
+      }
+
+      summary {
+        cursor: pointer;
+        padding: 10px 12px;
+        color: var(--muted);
+        font-weight: 650;
+      }
+
+      pre {
+        margin: 0;
+        padding: 12px;
+        overflow: auto;
+        max-height: 320px;
+        background: var(--code);
+        color: #eef2ff;
+        font-size: 12px;
+        line-height: 1.45;
+      }
+
+      .empty {
+        color: var(--muted);
+        padding: 16px;
+        border: 1px dashed var(--line);
+        border-radius: 8px;
+      }
+
+      .facts {
+        display: grid;
+        gap: 10px;
+      }
+
+      .fact-row {
+        display: grid;
+        grid-template-columns: 150px minmax(0, 1fr);
+        gap: 10px;
+        align-items: start;
+        padding-bottom: 9px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .fact-row:last-child {
+        border-bottom: 0;
+        padding-bottom: 0;
+      }
+
+      .fact-row span {
+        color: var(--muted);
+        font-size: 13px;
+        font-weight: 650;
+      }
+
+      .fact-row strong,
+      .fact-row div {
+        overflow-wrap: anywhere;
+      }
+
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .chip {
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 4px 8px;
+        background: #fafafa;
+        font-size: 12px;
+        font-weight: 650;
+      }
+
+      .feedback-list {
+        margin: 0;
+        padding-left: 18px;
+        line-height: 1.5;
+      }
+
+      .score-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .score-box {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 12px;
+        background: #fafafa;
+      }
+
+      .score-box span {
+        display: block;
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      .score-box strong {
+        display: block;
+        margin-top: 6px;
+        font-size: 22px;
+      }
+
+      .compare {
+        display: grid;
+        gap: 12px;
+      }
+
+      .tool-compare {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 12px;
+      }
+
+      .tool-list {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        overflow: hidden;
+      }
+
+      .tool-list h3 {
+        margin: 0;
+        padding: 10px 12px;
+        border-bottom: 1px solid var(--line);
+        background: #fafafa;
+        font-size: 13px;
+      }
+
+      .tool-list ol {
+        margin: 0;
+        padding: 10px 10px 10px 34px;
+        display: grid;
+        gap: 7px;
+      }
+
+      .tool-list li {
+        padding: 3px 0;
+      }
+
+      .pass {
+        color: var(--accent);
+        font-weight: 800;
+      }
+
+      .fail {
+        color: var(--danger);
+        font-weight: 800;
+      }
+
+      .mini-note {
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.45;
+      }
+
+      @media (max-width: 900px) {
+        main {
+          grid-template-columns: 1fr;
+        }
+
+        .summary {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+
+      @media (max-width: 560px) {
+        .row,
+        .summary {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="topbar">
+        <h1>OrderDesk Agent Demo</h1>
+        <div class="status-pill" id="status">Sẵn sàng</div>
+      </div>
+    </header>
+
+    <main>
+      <section class="controls">
+        <label>
+          Case mẫu
+          <select id="caseSelect">
+            <option value="">Đang tải case...</option>
+          </select>
+        </label>
+
+        <label>
+          Yêu cầu của khách hàng
+          <textarea id="query"></textarea>
+        </label>
+
+        <div class="row">
+          <label>
+            Provider
+            <select id="provider">
+              <option value="openai">openai</option>
+              <option value="google">google</option>
+              <option value="ollama">ollama</option>
+            </select>
+          </label>
+
+          <label>
+            Model
+            <input id="model" value="gpt-4.1" />
+          </label>
+        </div>
+
+        <button id="runBtn">Chạy agent</button>
+        <p class="hint">
+          UI này hiển thị tool trace và dữ liệu trung gian mà agent tạo ra. Nó không hiển thị suy luận nội bộ
+          ẩn của model.
+        </p>
+      </section>
+
+      <div class="workspace">
+        <section class="summary">
+          <div class="metric">
+            <span>Provider</span>
+            <strong id="metricProvider">-</strong>
+          </div>
+          <div class="metric">
+            <span>Model</span>
+            <strong id="metricModel">-</strong>
+          </div>
+          <div class="metric">
+            <span>Tools Called</span>
+            <strong id="metricTools">0</strong>
+          </div>
+          <div class="metric">
+            <span>Saved Order</span>
+            <strong id="metricSaved">-</strong>
+          </div>
+          <div class="metric">
+            <span>Case Score</span>
+            <strong id="metricScore">-</strong>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="card-head">
+            <h2>Expected behavior</h2>
+            <span class="badge warn" id="expectedBadge">Case</span>
+          </div>
+          <div class="content">
+            <div class="facts">
+              <div class="fact-row">
+                <span>Case ID</span>
+                <strong id="expectedCaseId">Custom request</strong>
+              </div>
+              <div class="fact-row">
+                <span>Category</span>
+                <div id="expectedCategory">-</div>
+              </div>
+              <div class="fact-row">
+                <span>Save order</span>
+                <div id="expectedSave">-</div>
+              </div>
+              <div class="fact-row">
+                <span>Required tools</span>
+                <div class="chips" id="expectedTools"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="card-head">
+            <h2>Scoring result</h2>
+            <span class="badge" id="scoreBadge">result.json</span>
+          </div>
+          <div class="content">
+            <div class="facts">
+              <div class="fact-row">
+                <span>Score</span>
+                <strong id="scoreValue">-</strong>
+              </div>
+              <div class="fact-row">
+                <span>Feedback</span>
+                <ul class="feedback-list" id="scoreFeedback"></ul>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="card-head">
+            <h2>Scoring breakdown</h2>
+            <span class="badge warn">70 / 20 / 10</span>
+          </div>
+          <div class="content">
+            <div class="score-grid">
+              <div class="score-box">
+                <span>JSON output</span>
+                <strong id="jsonStatus">-</strong>
+              </div>
+              <div class="score-box">
+                <span>Tool trace</span>
+                <strong id="toolStatus">-</strong>
+              </div>
+              <div class="score-box">
+                <span>Final answer</span>
+                <strong id="judgeStatus">-</strong>
+              </div>
+            </div>
+            <p class="mini-note" id="breakdownNote">
+              Normal case thường chấm 70 điểm JSON, 20 điểm tool sequence, 10 điểm câu trả lời cuối.
+            </p>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="card-head">
+            <h2>Expected vs actual tools</h2>
+            <span class="badge" id="toolCompareBadge">Compare</span>
+          </div>
+          <div class="content compare">
+            <div class="tool-compare">
+              <div class="tool-list">
+                <h3>Expected tools</h3>
+                <ol id="expectedToolList"></ol>
+              </div>
+              <div class="tool-list">
+                <h3>Actual tools from last run</h3>
+                <ol id="actualToolList"></ol>
+              </div>
+            </div>
+            <div id="toolCompareText" class="mini-note">Chạy agent để xem actual tool trace.</div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="card-head">
+            <h2>Câu trả lời cuối</h2>
+            <span class="badge" id="answerBadge">Final</span>
+          </div>
+          <div class="content">
+            <p class="answer" id="finalAnswer">Chưa chạy agent.</p>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="card-head">
+            <h2>Các bước xử lý của agent</h2>
+            <span class="badge" id="traceBadge">Tool trace</span>
+          </div>
+          <div class="content">
+            <div class="timeline" id="timeline">
+              <div class="empty">Sau khi chạy, các tool call sẽ hiện tại đây.</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="card-head">
+            <h2>Saved order JSON</h2>
+            <span class="badge" id="savedBadge">Artifact</span>
+          </div>
+          <div class="content">
+            <pre id="savedOrder">{}</pre>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <script>
+      const caseSelect = document.querySelector("#caseSelect");
+      const queryEl = document.querySelector("#query");
+      const providerEl = document.querySelector("#provider");
+      const modelEl = document.querySelector("#model");
+      const runBtn = document.querySelector("#runBtn");
+      const statusEl = document.querySelector("#status");
+      const finalAnswerEl = document.querySelector("#finalAnswer");
+      const timelineEl = document.querySelector("#timeline");
+      const savedOrderEl = document.querySelector("#savedOrder");
+      const metricProvider = document.querySelector("#metricProvider");
+      const metricModel = document.querySelector("#metricModel");
+      const metricTools = document.querySelector("#metricTools");
+      const metricSaved = document.querySelector("#metricSaved");
+      const metricScore = document.querySelector("#metricScore");
+      const expectedCaseId = document.querySelector("#expectedCaseId");
+      const expectedCategory = document.querySelector("#expectedCategory");
+      const expectedSave = document.querySelector("#expectedSave");
+      const expectedTools = document.querySelector("#expectedTools");
+      const scoreValue = document.querySelector("#scoreValue");
+      const scoreFeedback = document.querySelector("#scoreFeedback");
+      const jsonStatus = document.querySelector("#jsonStatus");
+      const toolStatus = document.querySelector("#toolStatus");
+      const judgeStatus = document.querySelector("#judgeStatus");
+      const expectedToolList = document.querySelector("#expectedToolList");
+      const actualToolList = document.querySelector("#actualToolList");
+      const toolCompareText = document.querySelector("#toolCompareText");
+      let cases = [];
+      let result = { cases: [] };
+      let lastRun = null;
+
+      function pretty(value) {
+        if (value === undefined || value === null || value === "") return "-";
+        try {
+          const parsed = typeof value === "string" ? JSON.parse(value) : value;
+          return JSON.stringify(parsed, null, 2);
+        } catch {
+          return String(value);
+        }
+      }
+
+      function setStatus(text) {
+        statusEl.textContent = text;
+      }
+
+      function renderTimeline(result) {
+        const calls = result.tool_calls || [];
+        if (!calls.length) {
+          timelineEl.innerHTML = '<div class="empty">Agent không gọi tool. Đây thường là clarification hoặc refusal.</div>';
+          return;
+        }
+
+        timelineEl.innerHTML = calls
+          .map((call, index) => {
+            const output = (() => {
+              try {
+                return JSON.parse(call.output);
+              } catch {
+                return call.output;
+              }
+            })();
+            return `
+              <article class="step">
+                <div class="step-title">
+                  <strong>${index + 1}. ${call.name}</strong>
+                  <span class="badge">${call.name === "save_order" ? "save" : "tool"}</span>
+                </div>
+                <details open>
+                  <summary>Arguments</summary>
+                  <pre>${escapeHtml(pretty(call.args))}</pre>
+                </details>
+                <details>
+                  <summary>Output</summary>
+                  <pre>${escapeHtml(pretty(output))}</pre>
+                </details>
+              </article>
+            `;
+          })
+          .join("");
+      }
+
+      function escapeHtml(text) {
+        return String(text)
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;");
+      }
+
+      function renderResult(result) {
+        lastRun = result;
+        metricProvider.textContent = result.provider || "-";
+        metricModel.textContent = result.model_name || modelEl.value || "-";
+        metricTools.textContent = String((result.tool_calls || []).length);
+        metricSaved.textContent = result.saved_order_path ? "Có" : "Không";
+        finalAnswerEl.textContent = result.final_answer || "(Không có final answer)";
+        savedOrderEl.textContent = pretty(result.saved_order || {});
+        renderTimeline(result);
+        renderToolComparison();
+      }
+
+      function selectedCase() {
+        return cases.find((item) => item.id === caseSelect.value);
+      }
+
+      function selectedScore() {
+        const current = selectedCase();
+        if (!current) return null;
+        return (result.cases || []).find((item) => item.case_id === current.id) || null;
+      }
+
+      function renderExpectedAndScore() {
+        const current = selectedCase();
+        const score = selectedScore();
+        expectedCaseId.textContent = current ? current.id : "Custom request";
+        expectedCategory.textContent = current ? current.category || "-" : "-";
+        expectedSave.textContent = current ? (current.expect_saved_order ? "Có, phải lưu JSON" : "Không, không được lưu") : "-";
+        expectedTools.innerHTML = current
+          ? (current.required_tools.length
+              ? current.required_tools.map((tool) => `<span class="chip">${escapeHtml(tool)}</span>`).join("")
+              : '<span class="chip">Không gọi tool</span>')
+          : '<span class="chip">-</span>';
+
+        if (score) {
+          scoreValue.textContent = `${score.score} / ${score.max_score}`;
+          metricScore.textContent = `${score.score}/${score.max_score}`;
+          scoreFeedback.innerHTML = (score.feedback || []).map((item) => `<li>${escapeHtml(item)}</li>`).join("");
+        } else {
+          scoreValue.textContent = "-";
+          metricScore.textContent = "-";
+          scoreFeedback.innerHTML = '<li>Chưa có kết quả trong result.json cho case này.</li>';
+        }
+        renderBreakdown(score);
+        renderToolComparison();
+      }
+
+      function renderBreakdown(score) {
+        if (!score) {
+          jsonStatus.textContent = "-";
+          toolStatus.textContent = "-";
+          judgeStatus.textContent = "-";
+          return;
+        }
+        const feedback = (score.feedback || []).join(" ").toLowerCase();
+        jsonStatus.textContent = feedback.includes("missing saved_order") || feedback.includes("should not have been saved")
+          ? "Fail"
+          : "OK";
+        jsonStatus.className = jsonStatus.textContent === "OK" ? "pass" : "fail";
+
+        toolStatus.textContent = feedback.includes("tool trace mismatch") ? "Fail" : "OK";
+        toolStatus.className = toolStatus.textContent === "OK" ? "pass" : "fail";
+
+        const judgeLikelyIssue =
+          feedback.includes("did not") ||
+          feedback.includes("missing confirmation") ||
+          feedback.includes("thiếu") ||
+          feedback.includes("could improve");
+        judgeStatus.textContent = judgeLikelyIssue && score.score < score.max_score ? "Review" : "OK";
+        judgeStatus.className = judgeStatus.textContent === "OK" ? "pass" : "";
+      }
+
+      function isSubsequence(required, actual) {
+        if (!required.length) return actual.length === 0;
+        let index = 0;
+        for (const tool of actual) {
+          if (tool === required[index]) index += 1;
+          if (index === required.length) return true;
+        }
+        return false;
+      }
+
+      function renderToolComparison() {
+        const current = selectedCase();
+        const expected = current ? current.required_tools || [] : [];
+        const actual = lastRun ? (lastRun.tool_calls || []).map((call) => call.name) : [];
+
+        expectedToolList.innerHTML = expected.length
+          ? expected.map((tool) => `<li>${escapeHtml(tool)}</li>`).join("")
+          : "<li>Không được gọi tool</li>";
+        actualToolList.innerHTML = lastRun
+          ? actual.length
+            ? actual.map((tool) => `<li>${escapeHtml(tool)}</li>`).join("")
+            : "<li>Không gọi tool</li>"
+          : "<li>Chưa chạy agent</li>";
+
+        if (!current) {
+          toolCompareText.textContent = "Custom request không có expected tools từ graded_cases.json.";
+          return;
+        }
+        if (!lastRun) {
+          toolCompareText.textContent = "Chạy agent để so sánh expected tools với actual tools.";
+          return;
+        }
+        const pass = isSubsequence(expected, actual);
+        toolCompareText.innerHTML = pass
+          ? '<span class="pass">Pass:</span> actual tools khớp expected behavior.'
+          : '<span class="fail">Fail:</span> actual tools không khớp expected behavior.';
+      }
+
+      async function loadCases() {
+        const [casesResponse, resultResponse] = await Promise.all([fetch("/api/cases"), fetch("/api/result")]);
+        cases = await casesResponse.json();
+        result = await resultResponse.json();
+        caseSelect.innerHTML = [
+          '<option value="">Custom request</option>',
+          ...cases.map(
+            (item) =>
+              `<option value="${escapeHtml(item.id)}">${escapeHtml(item.id)} (${escapeHtml(item.category)})</option>`,
+          ),
+        ].join("");
+
+        const firstNormal = cases.find((item) => item.id === "accessory_bundle_bulk") || cases[0];
+        if (firstNormal) {
+          caseSelect.value = firstNormal.id;
+          queryEl.value = firstNormal.query;
+        }
+        renderExpectedAndScore();
+      }
+
+      caseSelect.addEventListener("change", () => {
+        const selected = cases.find((item) => item.id === caseSelect.value);
+        if (selected) queryEl.value = selected.query;
+        renderExpectedAndScore();
+      });
+
+      runBtn.addEventListener("click", async () => {
+        runBtn.disabled = true;
+        setStatus("Agent đang chạy...");
+        finalAnswerEl.textContent = "Đang gọi model và tools...";
+        timelineEl.innerHTML = '<div class="empty">Đang chờ tool trace...</div>';
+        try {
+          const response = await fetch("/api/run", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              query: queryEl.value,
+              provider: providerEl.value,
+              model_name: modelEl.value,
+              today: "2026-06-01",
+            }),
+          });
+          const payload = await response.json();
+          if (!response.ok) {
+            throw new Error(`${payload.error || "Error"}: ${payload.message || "Unknown error"}`);
+          }
+          renderResult(payload);
+          await refreshScore();
+          setStatus("Hoàn tất");
+        } catch (error) {
+          setStatus("Có lỗi");
+          finalAnswerEl.textContent = error.message;
+          timelineEl.innerHTML = '<div class="empty">Không có tool trace vì request bị lỗi.</div>';
+        } finally {
+          runBtn.disabled = false;
+        }
+      });
+
+      loadCases().catch((error) => {
+        setStatus("Không tải được case");
+        finalAnswerEl.textContent = error.message;
+      });
+
+      async function refreshScore() {
+        try {
+          const response = await fetch("/api/result");
+          result = await response.json();
+          renderExpectedAndScore();
+        } catch {
+          renderExpectedAndScore();
+        }
+      }
+    </script>
+  </body>
+</html>
